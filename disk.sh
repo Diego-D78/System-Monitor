@@ -1,7 +1,9 @@
-!/bin/bash
+#!/bin/bash
 
-get_disk() {
-	disk_usage=$(df -h / | awk 'NR==2 {print $5}' | sed 's/%//')
+get_memory() {
+    read total used <<< $(free -m | awk 'NR==2 {print $2, $3}')
+    percent=$((100 * used / total))
 
-	echo $disk_usage
+    echo "$percent $used $total"
 }
+
