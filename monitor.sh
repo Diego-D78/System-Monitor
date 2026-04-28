@@ -5,17 +5,66 @@ source memory.sh
 source disk.sh
 source processes.sh
 
+cpu_history=()
+
+# Colors
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+
+
+colorize() {
+    value=$1
+
+    if [ "$value" -lt 50 ]; then
+        echo -e "${GREEN}$value%${NC}"
+    elif [ "$value" -lt 80 ]; then
+        echo -e "${YELLOW}$value%${NC}"
+    else
+        echo -e "${RED}$value%${NC}"
+    fi
+}
+
+
+
 draw_bar() {
     percent=$1
-    filled=$((percent / 10))
-    empty=$((10 - filled))
+    filled=$((percent / 2))   # scale to 50 chars
+    empty=$((50 - filled))
 
     bar=""
-    for ((i=0;i<filled;i++)); do bar+="#"; done
-    for ((i=0;i<empty;i++)); do bar+="-"; done
+    for ((i=0;i<filled;i++)); do bar+="█"; done
+    for ((i=0;i<empty;i++)); do bar+=" "; done
 
-    echo "[$bar] $percent%"
+    # Color based on usage
+    if [ "$percent" -lt 50 ]; then
+        color=$GREEN
+    elif [ "$percent" -lt 80 ]; then
+        color=$YELLOW
+    else
+        color=$RED
+    fi
+
+    echo -e "${color}|$bar| $percent%${NC}"
 }
+
+
+
+
+draw_graph() {
+    history=("$@")
+
+    echo "CPU History:"
+    for value in "${history[@]}"; do
+        bars=$((value / 2))
+        line=""
+        for ((i=0;i<bars;i++)); do line+="*"; done
+        printf "%3d%% | %s\n" "$value" "$line"
+    done
+}
+
 
 while true
 do
@@ -28,6 +77,10 @@ do
 
     # CPU
     cpu=$(get_cpu)
+    cpu_history+=($cpu)
+    if [ ${#cpu_history[@]} -gt 10 ]; then
+        cpu_history=("${cpu_history[@]:1}")
+    fi
     echo "CPU Usage:"
     draw_bar $cpu
     echo ""
@@ -52,4 +105,3 @@ do
     echo ""
     sleep 2
 done
-

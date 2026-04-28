@@ -1,6 +1,8 @@
-!#/bin/bash
+#!/bin/bash
 
 get_processes() {
-	ps aux --sort=-%cpu | awk 'NR<=6 {print $1, $2, $3, $11}'
+    echo "USER   PID   %CPU   COMMAND"
+    ps aux --sort=-%cpu | awk 'NR<=6 {printf "%-6s %-6s %-6s %s\n", $1, $2, $3, $11}'
 }
+
 
