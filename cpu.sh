@@ -1,30 +1,31 @@
 #!/bin/bash
 
 get_cpu() {
-    # First snapshot
+    # First sample
     read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat
-    idle1=$idle
+
     total1=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle1=$((idle + iowait))
 
-    sleep 1
+     sleep 2
 
-    # Second snapshot
+    # Second sample
     read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat
-    idle2=$idle
-    total2=$((user + nice + system + idle + iowait + irq + softirq + steal))
 
-    # Differences
+    total2=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle2=$((idle + iowait))
+
     total_diff=$((total2 - total1))
     idle_diff=$((idle2 - idle1))
 
-    # Prevent divide-by-zero
     if [ "$total_diff" -le 0 ]; then
-        echo 1
+        echo 0
         return
     fi
 
-    # Use awk for precision (IMPORTANT FIX)
-    cpu_usage=$(awk "BEGIN {printf \"%.1f\", (100 * ($total_diff - $idle_diff) / $total_diff)}")
-
-    echo "$cpu_usage"
+    
+    awk "BEGIN {
+        cpu = 100 * ($total_diff - $idle_diff) / $total_diff;
+        printf \"%d\", cpu;
+    }"
 }
