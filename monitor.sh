@@ -83,6 +83,7 @@ do
     fi
     echo "CPU Usage:"
     draw_bar $cpu
+    draw_graph "${cpu_history[@]:1}"
     echo ""
 
     # Memory
@@ -101,7 +102,9 @@ do
     # Processes
     echo "Top Processes:"
     get_processes
-
     echo ""
+
+    echo "Uptime: $(uptime -p)" 
+  
     sleep 2
 done
