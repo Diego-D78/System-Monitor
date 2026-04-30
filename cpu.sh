@@ -1,4 +1,4 @@
-#!/bin/bash
+!/bin/bash
 
 #---------Get CPU---------#
 # Calculates CPU usage by reading /proc/stat twice with 1s gap
@@ -10,9 +10,9 @@ get_cpu() {
 
     # Sum of all feilds
     total1=$((user + nice + system + idle + iowait + irq + softirq + steal))
-  
-  
-    # Total idle time 
+
+
+    # Total idle time
     idle1=$((idle + iowait))
 
      sleep 1
@@ -27,11 +27,10 @@ get_cpu() {
     total_diff=$((total2 - total1))
     idle_diff=$((idle2 - idle1))
 
-    
+
     # Avoids dividing by zero/ Fail safe
     if [ "$total_diff" -le 0 ]; then
-        echo 0
-        return
+       return
     fi
 
 
