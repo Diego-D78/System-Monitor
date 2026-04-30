@@ -1,20 +1,29 @@
 #!/bin/bash
 
+# Source all module files - each file defines a function
 source cpu.sh
 source memory.sh
 source disk.sh
 source processes.sh
 
+
+
+# Array used to store the last 10 CPU readings for graph
 cpu_history=()
 
-# Colors
+
+#-----------Colors-------------#
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
 CYAN='\033[0;36m'
-NC='\033[0m' # No Color
+NC='\033[0m' # No Color/Default
 
 
+#--------Colorize-------#
+# Green  = below 50%
+# Yellow = 50-79% 
+# Red    = 80%+
 colorize() {
     value=$1
 
@@ -28,7 +37,7 @@ colorize() {
 }
 
 
-
+# Draw bar - Outputs the progress bar for a given percentage
 draw_bar() {
     percent=$1
     filled=$((percent / 2))   # scale to 50 chars
@@ -51,8 +60,8 @@ draw_bar() {
 }
 
 
-
-
+# Draw Graph - displays graph og CPU history
+# 1 star = 2%
 draw_graph() {
     history=("$@")
 
@@ -66,6 +75,8 @@ draw_graph() {
 }
 
 
+#------------MAIN LOOP------------#
+
 while true
 do
     clear
@@ -78,16 +89,20 @@ do
     # CPU
     cpu=$(get_cpu)
     cpu_history+=($cpu)
-    if [ ${#cpu_history[@]} -gt 10 ]; then
-        cpu_history=("${cpu_history[@]:1}")
+    if [ ${#cpu_history[@]} -gt 10 ]; then        #Cap history at 10 entires
+        cpu_history=("${cpu_history[@]:1}")       #Start at index 1
     fi
+
+
     echo "CPU Usage:"
     draw_bar $cpu
     draw_graph "${cpu_history[@]:1}"
     echo ""
 
+
     # Memory
     read mem_percent mem_used mem_total <<< $(get_memory)
+
     echo "Memory Usage:"
     draw_bar $mem_percent
     echo "$mem_used MB / $mem_total MB"
@@ -95,12 +110,14 @@ do
 
     # Disk
     disk=$(get_disk)
+
     echo "Disk Usage:"
     draw_bar $disk
     echo ""
 
     # Processes
     echo "Top Processes:"
+
     get_processes
     echo ""
 
